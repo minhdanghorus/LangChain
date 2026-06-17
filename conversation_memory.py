@@ -291,8 +291,21 @@ def demo_summary_memory():
     print("=" * 60)
 
     # --- Setup ---
-    summary_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-    chat_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.7)
+    # summary_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    # chat_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.7)
+    
+    summary_llm = ChatOpenAI(
+        base_url=os.getenv("LLM_BASE_URL"),
+        api_key=os.getenv("LLM_API_KEY"),
+        model=os.getenv("LLM_MODEL", "google/gemma-4-31b-it"),
+        temperature=0,
+    )
+    chat_llm = ChatOpenAI(
+        base_url=os.getenv("LLM_BASE_URL"),
+        api_key=os.getenv("LLM_API_KEY"),
+        model=os.getenv("LLM_MODEL", "google/gemma-4-31b-it"),
+        temperature=0.7,
+    )
 
     # The conversation prompt: summary of old context + recent messages
     chat_prompt = ChatPromptTemplate.from_messages(
@@ -492,7 +505,13 @@ def exercise_persistent_memory_proof():
 
     # --- Helper: build a fresh chain (simulates a new program run) ---
     def build_chain():
-        llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.7)
+        # llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.7)
+        llm = ChatOpenAI(
+            base_url=os.getenv("LLM_BASE_URL"),
+            api_key=os.getenv("LLM_API_KEY"),
+            model=os.getenv("LLM_MODEL", "google/gemma-4-31b-it"),
+            temperature=0.7,
+        )
 
         def get_session_history(sid: str) -> BaseChatMessageHistory:
             return SQLChatMessageHistory(
@@ -601,10 +620,10 @@ def exercise_persistent_memory_proof():
 
 
 if __name__ == "__main__":
-    demo_basic_memory()
+    # demo_basic_memory()
     # demo_multi_sessions()
     # demo_message_trimming()
     # demo_windowed_memory()
     # demo_summary_memory()
     # exercise_persistent_memory()
-    # exercise_persistent_memory_proof()
+    exercise_persistent_memory_proof()
